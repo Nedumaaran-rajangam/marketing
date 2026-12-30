@@ -41,9 +41,30 @@ main { position: relative; z-index: 1; }
   .contact .button:hover { background: var(--paper); border-color: var(--paper); }
 }
 
-/* Opening curtain. The CSS animation clears it even if the script never runs. */
-.curtain { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: space-between; align-items: flex-end; padding: var(--gut); background: var(--ink); color: var(--paper); font-size: clamp(1.5rem, 4vw, 3.5rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; animation: clear 0s 5s forwards; }
-.curtain-code { font-variant-numeric: tabular-nums; }
+/* Opening screen (gate.js). The CSS animation clears it if the script never runs. */
+.gated { overflow: hidden; }
+.gate { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--paper); color: var(--ink); clip-path: inset(0); animation: clear 0s 8s forwards; }
+.gate.ready { animation: none; }
+.lets { font-size: min(16.5vw, 42vh); font-weight: 660; line-height: 1; letter-spacing: -.055em; white-space: nowrap; }
+.switch { --on: #d81c37; position: relative; display: inline-block; width: 1.04em; height: .62em; margin: 0 .05em 0 .03em; padding: 0; vertical-align: .035em; border: 0; border-radius: 1em; background: #a9b0ab; letter-spacing: 0; transition: background .35s; touch-action: manipulation; }
+.switch::before { content: ''; position: absolute; inset: -.3em -.1em; }
+.switch i { position: absolute; top: .04em; left: .04em; width: .54em; height: .54em; border-radius: 50%; background: #fff; box-shadow: 0 .015em .05em rgb(13 19 16 / .35); transition: translate .45s var(--out); }
+.switch[aria-checked=true] { background: var(--on); }
+.switch[aria-checked=true] i { translate: .42em 0; animation: none; }
+.gate-hint { position: absolute; bottom: calc(var(--gut) + 3.25rem + 4vh); font-size: clamp(1.0625rem, 1.35vw, 1.3rem); font-weight: 500; }
+.film { position: absolute; inset: 0; background: #030502; clip-path: circle(0); }
+.film video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gate-act { position: absolute; right: var(--gut); bottom: var(--gut); display: flex; gap: .5rem; }
+.gate-act button { min-height: 2.9rem; padding: 0 1.1rem; border: 0; border-radius: .75rem; background: var(--ink); color: var(--paper); font-weight: 560; transition: background .3s, color .3s; }
+.gate-mute { display: none; }
+.playing .gate-mute { display: block; }
+@media (hover: hover) {
+  .gate-act button:hover { background: var(--hot); color: var(--ink); }
+  .switch[aria-checked=false]:hover i { translate: .1em 0; animation: none; }
+}
+/* The knob leans towards "on" now and then, as an invitation */
+.switch i { animation: lean 3.2s 1.2s infinite; }
+@keyframes lean { 0%, 62%, 100% { translate: 0 0; } 74% { translate: .13em 0; } 84% { translate: 0 0; } 91% { translate: .05em 0; } }
 @keyframes clear { to { visibility: hidden; } }
 
 /* Header */
@@ -112,16 +133,24 @@ h1 .char { font-stretch: calc(var(--w, 100) * 1%); }
 .story { height: 720vh; height: 720svh; }
 .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 .beat h2 { font-size: clamp(2.6rem, 6vw, 6.75rem); }
-.beat p { max-width: 26rem; font-size: clamp(1.0625rem, 1.35vw, 1.3rem); }
+.beat p { text-wrap: balance; max-width: 26rem; font-size: clamp(1.0625rem, 1.35vw, 1.3rem); }
 .first { position: absolute; z-index: 2; left: var(--gut); top: 50%; translate: 0 -50%; width: min(44vw, 44rem); }
 .first p { margin-top: 1.5rem; color: var(--mute); }
 .mid { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center; pointer-events: none; }
 .mid h2 { font-size: min(8.8vw, 24vh); font-weight: 660; letter-spacing: -.055em; white-space: nowrap; }
 .mid p { position: absolute; bottom: calc(var(--tl) + 7vh); left: 50%; translate: -50% 0; width: min(30rem, 100% - 2 * var(--gut)); max-width: none; font-weight: 500; }
 .dot { display: inline-block; width: .19em; height: .19em; margin-left: .06em; border-radius: 50%; background: var(--hot); color: transparent; font-size: 1em; line-height: 0; overflow: hidden; }
-.mid:not(.back) p { padding: .5rem 1rem; border-radius: .75rem; background: var(--paper); }
 .back h2 { translate: 0 8vh; font-size: min(6.2vw, 24vh); }
-.tunnel { position: absolute; z-index: 1; inset: 0; }
+/* Inside the eye: a wall of clips on the right, the words always on clear ground */
+.inside { position: absolute; z-index: 3; inset: 0; background: var(--ink); color: var(--paper); clip-path: circle(0); visibility: hidden; }
+.inside::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 30%, rgb(13 19 16 / .85) 46%, transparent 68%); }
+.wall { position: absolute; top: 50%; left: 50%; display: flex; gap: calc(var(--c) * .05); }
+.wall div { display: grid; gap: calc(var(--c) * .05); will-change: transform; }
+.wall img, .wall video { display: block; width: calc(var(--c) * 664 / 1180); height: var(--c); object-fit: cover; border-radius: 13% / 7.3%; }
+.click { visibility: hidden; }
+.curious { position: absolute; z-index: 1; left: var(--gut); top: 50%; translate: 0 -50%; width: 48vw; }
+.curious h2 { max-width: 5.6em; font-size: min(7.6vw, 21vh); font-weight: 660; letter-spacing: -.055em; }
+.curious p { margin-top: 1.75rem; }
 .fly { position: absolute; top: 50%; left: 50%; width: 400px; height: 712px; border-radius: 13% / 7.3%; opacity: 0; will-change: transform; }
 .flood { position: absolute; z-index: 4; inset: 0; background: var(--hot); clip-path: circle(0); }
 .orbit { display: contents; }
@@ -235,6 +264,10 @@ h1 .char { font-stretch: calc(var(--w, 100) * 1%); }
   .hero-copy p { margin-bottom: 1.1rem; }
   .first { top: auto; bottom: 9vh; translate: none; width: auto; right: var(--gut); }
   .beat h2 { font-size: 12vw; }
+  .curious { top: auto; bottom: 7vh; translate: none; width: auto; right: var(--gut); }
+  .curious h2 { font-size: 15.5vw; }
+  .curious p { margin-top: 1rem; }
+  .inside::after { background: linear-gradient(0deg, var(--ink) 34%, rgb(13 19 16 / .85) 42%, transparent 60%); }
   .mid h2, .back h2 { max-width: 6.4em; font-size: 15.5vw; white-space: normal; }
   .work { grid-template-columns: 1fr; }
   .work h2 { font-size: 13vw; }
@@ -256,4 +289,4 @@ h1 .char { font-stretch: calc(var(--w, 100) * 1%); }
   .step::before { margin-bottom: 1rem; }
   .step h2 { font-size: 11.5vw; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .curtain { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .switch i { animation: none; } }

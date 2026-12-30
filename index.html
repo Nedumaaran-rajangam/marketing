@@ -16,7 +16,15 @@
 </head>
 <body>
   <a class="skip" href="#work">Skip to work</a>
-  <div class="curtain" aria-hidden="true"><span>Saidharshan</span><span class="curtain-code">00:00:00</span></div>
+  <div class="gate" role="region" aria-label="Opening">
+    <p class="lets"><span aria-hidden="true">Let’s w</span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Let’s work: play the showreel"><i></i></button><span aria-hidden="true">rk.</span></p>
+    <p class="gate-hint" aria-hidden="true">Flip the switch</p>
+    <div class="film"><video src="/intro/showreel.mp4" preload="auto" playsinline></video></div>
+    <div class="gate-act">
+      <button class="gate-mute" type="button">Sound off</button>
+      <button class="gate-skip" type="button">Skip intro</button>
+    </div>
+  </div>
   <canvas id="crowd" aria-hidden="true"></canvas>
   <div class="cursor" aria-hidden="true"></div>
 
@@ -48,10 +56,12 @@
 
     <section class="story" data-clip="Idea" id="idea" aria-label="How attention becomes customers">
       <div class="story-stage">
-        <div class="tunnel" aria-hidden="true"></div>
         <article class="beat first"><h2>First, they notice.</h2><p>A hook, a frame, a first line. You get about a second, so that’s where I start.</p></article>
-        <article class="beat mid"><h2>Then they get curious.</h2><p>The right message for the right person, narrowing a crowd down to the people who care.</p></article>
-        <article class="beat mid"><h2>Then they click<span class="dot">.</span></h2><p>One clear offer and one obvious next step, tested until the numbers say it works.</p></article>
+        <article class="beat mid click"><h2>Then they click<span class="dot">.</span></h2><p>One clear offer and one obvious next step, tested until the numbers say it works.</p></article>
+        <div class="inside">
+          <div class="wall" aria-hidden="true"></div>
+          <article class="beat curious"><h2>Then they get curious.</h2><p>The right message for the right person, narrowing a crowd down to the people who care.</p></article>
+        </div>
         <div class="flood">
           <div class="orbit" aria-hidden="true"></div>
           <article class="beat mid back"><h2>And they come back.</h2><p>Email, community and content that keep a customer long after the ad has stopped running.</p></article>

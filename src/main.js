@@ -5,6 +5,7 @@ import Lenis from 'lenis'
 import { createCrowd } from './crowd.js'
 import { createReel } from './reels.js'
 import { createJourney } from './journey.js'
+import { createGate } from './gate.js'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 const $ = s => document.querySelector(s)
@@ -28,6 +29,7 @@ if (lenis) {
 }
 
 /* Crowd and reels */
+let open = false // nothing behind the opening screen is drawn, so the showreel gets the whole machine
 const state = { p: 0, dive: 0, hello: 0, t: 0, intro: calm ? 1 : 0, mx: 9, my: 9, cx: 0, cy: 0, age: 9, end: false }
 const dotCanvas = $('#crowd')
 const drawCrowd = createCrowd(dotCanvas)
@@ -49,6 +51,7 @@ addEventListener('pointerdown', e => {
 })
 
 gsap.ticker.add((time, delta) => {
+  if (!open) return
   const dt = Math.min(delta, 50) / 1000
   if (!calm) state.t += dt
   state.age += dt
@@ -73,7 +76,7 @@ const bar = $('.bar')
 const themed = $$('main [data-theme]')
 const theme = () => {
   const under = themed.find(el => { const b = el.getBoundingClientRect(); return b.top <= 30 && b.bottom > 30 })
-  const next = under?.dataset.theme ?? (journey.state.flood > .5 && cover.getBoundingClientRect().top > 30 ? 'hot' : 'light')
+  const next = under?.dataset.theme ?? (cover.getBoundingClientRect().top <= 30 ? 'light' : journey.state.flood > .5 ? 'hot' : journey.state.open > .85 && journey.state.close < .3 ? 'dark' : 'light')
   if (root.dataset.theme !== next) root.dataset.theme = next
 }
 gsap.ticker.add(theme)
@@ -159,7 +162,9 @@ if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) loops.forEach(vid
   }
   video.requestVideoFrameCallback(paint)
 })
-new IntersectionObserver(([e]) => loops.forEach(v => { if (e.isIntersecting && !calm) v.play().catch(() => {}); else v.pause() })).observe($('.cards'))
+let cardsSeen = false
+const playLoops = () => loops.forEach(v => { if (open && cardsSeen && !calm) v.play().catch(() => {}); else v.pause() })
+new IntersectionObserver(([e]) => { cardsSeen = e.isIntersecting; playLoops() }).observe($('.cards'))
 
 const h1 = SplitText.create('h1 .line > span', { type: 'chars', charsClass: 'char', aria: 'none' })
 if (mouse && !calm) {
@@ -182,18 +187,23 @@ if (mouse && !calm) {
   })
 }
 
-const curtain = $('.curtain')
-if (calm) curtain.remove()
-else {
-  const count = { s: 0 }
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .to(count, { s: 2, duration: .9, ease: 'power2.inOut', onUpdate: () => { $('.curtain-code').textContent = code(count.s) } })
-    .to('.curtain span', { yPercent: -120, autoAlpha: 0, duration: .5, ease: 'power3.in' }, '-=.1')
-    .to(curtain, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut', onComplete: () => curtain.remove() }, '-=.25')
-    .to(state, { intro: 1, duration: 1.8 }, '-=.6')
+/* Opening: the hero waits, already in its starting position, until the gate opens */
+{
+  const entrance = calm ? null : gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
+    .to(state, { intro: 1, duration: 1.8 })
     .from(h1.chars, { yPercent: 115, duration: 1.2, stagger: .02 }, '<')
     .from('.card', { yPercent: 45, clipPath: 'inset(100% 0 0 0)', duration: 1.4, stagger: .1, clearProps: 'clipPath' }, '<')
     .from('.hero-copy > *', { y: 24, autoAlpha: 0, duration: 1, stagger: .08 }, '<.3')
+  lenis?.stop()
+  createGate($('.gate'), {
+    calm,
+    onOpen: () => {
+      open = true
+      lenis?.start()
+      playLoops()
+      entrance?.play()
+    },
+  })
 }
 
 /* Idea: one timeline unit is one screen of scroll */
@@ -202,7 +212,7 @@ const swap = (tl, items, first, hold) => items.forEach((el, i) => {
   if (i < items.length - 1) tl.to(el, { autoAlpha: 0, y: calm ? 0 : -60, duration: .2 }, i + first + hold)
 })
 {
-  const [notice, curious, click, back] = $$('.beat')
+  const [notice, curious, click, back] = ['.first', '.curious', '.click', '.back'].map($)
   const j = journey.state
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -213,10 +223,12 @@ const swap = (tl, items, first, hold) => items.forEach((el, i) => {
     .fromTo(notice, { autoAlpha: 0, y: calm ? 0 : 60 }, { autoAlpha: 1, y: 0, duration: .25 }, .95)
     .to(notice, { autoAlpha: 0, x: calm ? 0 : -120, duration: .25 }, 1.6)
     .to(state, { dive: 1, duration: .85, ease: 'power1.in' }, 1.6)
-    .to(j, { tunnel: 1, duration: 2.1 }, 2.05)
-  enter(curious, 2.35)
-  tl.to(curious, { autoAlpha: 0, scale: calm ? 1 : 1.25, duration: .3 }, 3.45)
-  enter(click, 3.95)
+    .to(j, { open: 1, duration: .5, ease: 'power2.in' }, 2.05)
+    .to(j, { drift: 1, duration: 1.7 }, 2.05)
+    .fromTo(curious, { autoAlpha: 0, y: calm ? 0 : 60 }, { autoAlpha: 1, y: 0, duration: .3, ease: 'power2.out' }, 2.45)
+    .to(j, { narrow: 1, duration: .75, ease: 'power2.inOut' }, 2.95)
+    .to(j, { close: 1, duration: .5, ease: 'power3.inOut' }, 4)
+    .set(click, { autoAlpha: 1 }, 4)
   tl.to(j, { press: 1, duration: .12, ease: 'power2.out' }, 4.6)
     .to(j, { press: 0, duration: .08 }, 4.72)
     .to(j, { flood: 1, duration: .65, ease: 'power3.in' }, 4.76)
