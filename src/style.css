@@ -229,15 +229,34 @@ h1 .char { font-stretch: calc(var(--w, 100) * 1%); }
 .ratio { position: absolute; top: 83.5%; font-weight: 600; opacity: 0; }
 
 /* Contact */
-.contact { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(2rem, 6vh, 4rem); padding: 0 var(--gut) calc(var(--tl) + 1.25rem); }
-.contact h2 { font-size: clamp(2.6rem, 7vw, 7.75rem); }
-.contact-body p { margin-top: 1.25rem; font-size: clamp(1.0625rem, 1.35vw, 1.3rem); font-weight: 500; }
-.contact-act { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
-.contact footer { display: flex; justify-content: space-between; gap: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(13 19 16 / .35); font-weight: 500; }
+/* The scene is pinned for 1.6 screens. Links to it land at the end, with the light on. */
+.contact { position: relative; height: 260vh; height: 260svh; scroll-margin-top: -160vh; scroll-margin-top: -160svh; }
+.finale { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: flex; flex-direction: column; gap: clamp(1rem, 2.6vh, 2rem); padding: 5.5rem var(--gut) calc(var(--tl) + 1.1rem); background: var(--hot); }
+.finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reelbank { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+/* The heading spreads over the grid: words around the slot where the footage forms "raw" */
+.finale-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template: auto 1fr auto / auto 1fr auto; align-items: end; gap: clamp(1rem, 2.6vh, 2rem) 3.5vw; }
+.finale-body h2 { display: contents; font-size: clamp(2.6rem, min(6.2vw, 11vh), 7.5rem); }
+.finale-body .line { overflow: clip; overflow-clip-margin: .1em; padding-bottom: .12em; margin-bottom: -.12em; font-size: clamp(2.6rem, min(6.2vw, 11vh), 7.5rem); }
+.finale-body .line span { display: block; }
+.finale-body .line:first-child { grid-column: 1 / 4; }
+.slot { grid-column: 1 / 4; align-self: stretch; }
+.slot span { opacity: 0; font-size: 1rem; }
+.finale-body p { max-width: 21rem; font-size: clamp(1.0625rem, 1.35vw, 1.3rem); font-weight: 500; }
+.contact-act { display: flex; flex-wrap: wrap; gap: .75rem; }
+.contact-act .copy { min-height: 0; }
+.mail { min-height: 0; padding: .95em 1.15em 1em; border-radius: .6em; font-size: clamp(1.2rem, 1.9vw, 2.4rem); line-height: 1.1; letter-spacing: -.035em; }
+.contact footer { position: relative; display: flex; justify-content: space-between; gap: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(13 19 16 / .35); font-weight: 500; }
 .contact footer a { white-space: nowrap; }
 
 @media (max-width: 899px) {
   .bar nav a:not(:first-child, .bar-cta) { display: none; }
+}
+@media (max-aspect-ratio: 1) {
+  .finale-body { grid-template: auto auto auto auto auto / 1fr; align-content: space-evenly; }
+  .finale-body .line:first-child, .slot { grid-column: 1; }
+  .finale-body .line { font-size: 14.5vw; }
+  .slot { height: 38vw; }
 }
 /* Upright tablets, and any window too narrow for its height */
 @media (min-width: 768px) and (max-aspect-ratio: 1) {
@@ -281,6 +300,9 @@ h1 .char { font-stretch: calc(var(--w, 100) * 1%); }
   .side { grid-area: 4 / 1 / 5 / 3; width: 100%; }
   .side ul { display: none; }
   .controls { margin-top: 0; }
+  .contact-act > * { width: 100%; }
+  .contact-act .copy { min-height: 3.25rem; }
+  .mail { font-size: min(5.6vw, 2rem); }
   .services li { grid-template-columns: 1fr; }
   .services h3 { font-size: 13vw; }
   .process-stage { grid-template: auto 1fr / 1fr; gap: 1.5rem; padding-top: 5.5rem; }

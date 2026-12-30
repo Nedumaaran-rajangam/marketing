@@ -6,6 +6,7 @@ import { createCrowd } from './crowd.js'
 import { createReel } from './reels.js'
 import { createJourney } from './journey.js'
 import { createGate } from './gate.js'
+import { createFinale } from './finale.js'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 const $ = s => document.querySelector(s)
@@ -30,7 +31,7 @@ if (lenis) {
 
 /* Crowd and reels */
 let open = false // nothing behind the opening screen is drawn, so the showreel gets the whole machine
-const state = { p: 0, dive: 0, hello: 0, t: 0, intro: calm ? 1 : 0, mx: 9, my: 9, cx: 0, cy: 0, age: 9, end: false }
+const state = { p: 0, dive: 0, t: 0, intro: calm ? 1 : 0, mx: 9, my: 9, cx: 0, cy: 0, age: 9 }
 const dotCanvas = $('#crowd')
 const drawCrowd = createCrowd(dotCanvas)
 const reels = $$('.reel').map(el => ({ el, ...createReel(el, { calm, mouse }) }))
@@ -62,12 +63,11 @@ gsap.ticker.add((time, delta) => {
   }
   reels.forEach(r => r.draw())
   const box = cover.getBoundingClientRect()
-  state.end = box.top < 0
-  document.body.classList.toggle('end', state.end)
-  // The dots are gone once the dive is done, and hidden while the cover fills the screen
-  const dots = state.end ? box.bottom < innerHeight : state.dive < 1
+  document.body.classList.toggle('end', box.top < 0)
+  // The dots are gone once the dive is done
+  const dots = box.top > 0 && state.dive < 1
   dotCanvas.style.visibility = dots ? 'visible' : 'hidden'
-  if (dots) drawCrowd?.({ ...state, dive: state.end ? 0 : state.dive })
+  if (dots) drawCrowd?.(state)
   if (box.top > 0 && scrollY > innerHeight * .5) journey.draw(state.t)
 })
 
@@ -238,10 +238,7 @@ const swap = (tl, items, first, hold) => items.forEach((el, i) => {
   tl.set({}, {}, 7.2)
 }
 
-gsap.to(state, {
-  hello: 1, ease: 'none',
-  scrollTrigger: { trigger: '.contact', start: 'top 85%', end: 'top 5%', scrub: calm ? true : .5 },
-})
+createFinale($('.contact'), { calm, mouse })
 
 /* Scrolling through a pinned reel wipes raw into final */
 reels.forEach(({ el, set }) => {
@@ -300,7 +297,7 @@ if (!calm) {
     const split = SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'w' })
     gsap.from(split.words, { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: el, start: 'top 85%' }, ...vars })
   }
-  ;['.work h2', '.services > h2', '.contact h2'].forEach(s => rise($(s)))
+  ;['.work h2', '.services > h2'].forEach(s => rise($(s)))
 
   reels.forEach(({ el, state: reel }) => {
     gsap.to(reel, { dots: 1, ease: 'none', scrollTrigger: scrub(el, 'top 75%', 'top 5%') })
