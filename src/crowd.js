@@ -1,33 +1,28 @@
-// The crowd: thousands of dots that morph crowd > eye > funnel > pointer > heart, then "HELLO".
+// The crowd: a neat dot grid (many people share each dot) that breaks apart into an eye, and at the end into "HELLO".
 const VERT = `
-attribute vec3 s0, s1, s2, s3, s4, s5;
+attribute vec3 s0, s1, s5;
 attribute vec4 r;
-uniform float p, hello, t, asp, scale, hScale, intro, px;
+uniform float p, dive, hello, t, asp, scale, hScale, intro, px;
 uniform vec2 m, off, hOff;
 uniform vec3 click;
-varying float tint;
+varying float tint, calmed;
 float st(float x) { return smoothstep(r.x * .45, r.x * .45 + .55, clamp(x, 0., 1.)); }
-vec3 rotY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, v.z * c - v.x * s); }
-vec3 rotX(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
 void main() {
   vec3 crowd = s0;
   crowd.x *= asp;
-  crowd.xy += .05 * vec2(sin(t * .35 + r.y * 40.), cos(t * .3 + r.z * 40.));
 
   vec3 eye = s1;
   eye.xy += step(length(eye.xy), .47) * (m.x > 2. ? vec2(0.) : m) * vec2(.2, .1); // m is 9 until a pointer shows up
   eye.y *= 1. - .92 * pow(max(0., sin(t * .9)), 80.);
-  vec3 funnel = rotX(rotY(s2, t * .6), .35);
-  vec3 arrow = rotY(s3, sin(t * .7) * .35) * (1. - .12 * pow(max(0., sin(t * 1.8)), 12.));
-  vec3 heart = rotY(s4, sin(t * .6) * .5) * (1. + .07 * pow(max(0., sin(t * 2.6)), 6.));
 
-  float k0 = st(p), k1 = st(p - 1.), k2 = st(p - 2.), k3 = st(p - 3.), k4 = st(hello);
-  vec3 shape = mix(mix(mix(eye, funnel, k1), arrow, k2), heart, k3) * scale;
-  shape.xy += off;
+  float k0 = st(p), k4 = st(hello);
+  // Diving: the eye moves to the middle and grows until the pupil passes the camera
+  vec3 shape = eye * scale * (1. + dive * dive * dive * 26.);
+  shape.xy += off * (1. - smoothstep(0., .55, dive));
   vec3 pos = mix(crowd, shape, k0);
   pos = mix(pos, vec3(s5.xy * hScale + hOff, s5.z), k4);
 
-  float moving = (k0 * (1. - k0) + k1 * (1. - k1) + k2 * (1. - k2) + k3 * (1. - k3) + k4 * (1. - k4)) * 4.;
+  float moving = (k0 * (1. - k0) + k4 * (1. - k4)) * 4.;
   float a = r.z * 6.283 + t;
   pos.xy += moving * .22 * r.w * vec2(cos(a), sin(a));
 
@@ -41,18 +36,22 @@ void main() {
 
   float persp = 1. / (1. - pos.z * .3);
   gl_Position = vec4(pos.x / asp * persp * intro, pos.y * persp * intro, 0., 1.);
-  float big = mix(8. * smoothstep(-.75, .5, s0.y), 3.4, max(k0, k4));
-  gl_PointSize = px * (1.6 + big * r.w * r.w) * persp;
+  float free = max(k0, k4);
+  calmed = 1. - free;
+  float wave = .5 + .5 * sin(s0.x * 5. + s0.y * 4. - t * 1.1);
+  gl_PointSize = px * mix(2.2 + 2.4 * wave, 1.6 + 3.4 * r.w * r.w, free) * persp * (1. + dive * 2.);
   tint = r.y;
 }`
 const FRAG = `
 precision mediump float;
 uniform vec3 c0, c1, c2;
-varying float tint;
+uniform float gone;
+varying float tint, calmed;
 void main() {
   float a = smoothstep(.5, .4, length(gl_PointCoord - .5));
   if (a < .01) discard;
-  gl_FragColor = vec4(tint < .55 ? c0 : tint < .85 ? c1 : c2, 1.) * a;
+  vec3 c = tint < .55 ? c0 : tint < .85 ? c1 : c2;
+  gl_FragColor = vec4(mix(c, vec3(.7, .75, .71), smoothstep(.0, 1., calmed)), 1.) * a * gone;
 }`
 
 const rnd = (a = -1, b = 1) => a + Math.random() * (b - a)
@@ -81,12 +80,6 @@ function eyePoint() {
   const rad = kind < .72 ? rnd(.36, .44) : Math.sqrt(Math.random()) * .2
   return [Math.cos(a) * rad, Math.sin(a) * rad, .15]
 }
-function funnelPoint() {
-  const y = Math.round(rnd(-.5, 13.5)) / 13, a = rnd(0, Math.PI * 2)
-  const rad = .1 + .85 * y ** 1.7
-  return [Math.cos(a) * rad, y * 1.7 - .85 + rnd(-.012, .012), Math.sin(a) * rad]
-}
-
 export function createCrowd(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'high-performance' })
   if (!gl) return null // page still works without the dots
@@ -114,25 +107,11 @@ export function createCrowd(canvas) {
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, points[0].length, gl.FLOAT, false, 0, 0)
   }
-  // Packed at the top, thinning out behind the headline
-  attr('s0', fill(() => [rnd(-1.15, 1.15), 1.15 - 2.3 * Math.random() ** 2.1, rnd(-.6, .6)]))
+  const rows = 24, cols = Math.max(9, Math.round(rows * canvas.clientWidth / canvas.clientHeight))
+  attr('s0', fill((_, i) => [(((i % cols) + .5) / cols) * 2 - 1, (((((i / cols) | 0) % rows) + .5) / rows) * 2 - 1, 0]))
   attr('s1', fill(eyePoint))
-  attr('s2', fill(funnelPoint))
-  attr('s3', sample(300, 300, n, .12, x => {
-    x.translate(68, 14)
-    x.scale(11, 11)
-    x.fill(new Path2D('M0 0V21L5 16.5L8.2 24L12 22.4L8.8 15H15.5Z'))
-  }))
-  attr('s4', sample(300, 300, n, .22, x => {
-    x.beginPath()
-    for (let a = 0; a < 6.3; a += .05) {
-      x.lineTo(150 + 8.4 * 16 * Math.sin(a) ** 3,
-        140 - 8.4 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)))
-    }
-    x.fill()
-  }))
   attr('s5', sample(1000, 300, n, .02, x => {
-    x.font = '900 200px "Anybody Variable", sans-serif'
+    x.font = '700 200px "Mona Sans Variable", sans-serif'
     x.textAlign = 'center'
     x.textBaseline = 'middle'
     x.scale(980 / x.measureText('HELLO').width, 1.2)
@@ -141,7 +120,7 @@ export function createCrowd(canvas) {
   attr('r', fill(() => [Math.random(), Math.random(), Math.random(), Math.random()]))
 
   const u = name => gl.getUniformLocation(prog, name)
-  const loc = Object.fromEntries(['p', 'hello', 't', 'asp', 'scale', 'hScale', 'intro', 'px', 'm', 'off', 'hOff', 'click', 'c0', 'c1', 'c2'].map(k => [k, u(k)]))
+  const loc = Object.fromEntries(['p', 'dive', 'gone', 'hello', 't', 'asp', 'scale', 'hScale', 'intro', 'px', 'm', 'off', 'hOff', 'click', 'c0', 'c1', 'c2'].map(k => [k, u(k)]))
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
@@ -162,12 +141,13 @@ export function createCrowd(canvas) {
   new ResizeObserver(resize).observe(canvas)
   resize()
 
-  const night = ['#ffb3d1', '#ff4416', '#fff0f3'].map(rgb)
-  const day = ['#1f0716', '#1f0716', '#fff0f3'].map(rgb)
+  const night = ['#0d1310', '#0d1310', '#ff4416'].map(rgb)
+  const day = ['#0d1310', '#0d1310', '#e7ebe7'].map(rgb)
 
   return function draw(s) {
     ;(s.end ? day : night).forEach((c, i) => gl.uniform3fv(loc['c' + i], c))
-    for (const k of ['p', 'hello', 't', 'intro']) gl.uniform1f(loc[k], s[k])
+    gl.uniform1f(loc.gone, s.end ? 1 : 1 - Math.max(0, (s.dive - .6) / .4))
+    for (const k of ['p', 'dive', 'hello', 't', 'intro']) gl.uniform1f(loc[k], s[k])
     gl.uniform2f(loc.m, s.mx, s.my)
     gl.uniform3f(loc.click, s.cx, s.cy, s.age)
     gl.clear(gl.COLOR_BUFFER_BIT)

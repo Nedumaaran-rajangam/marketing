@@ -5,22 +5,23 @@ import gsap from 'gsap'
 const COLS = 14
 
 export function createReel(section, { calm, mouse }) {
-  const canvas = section.querySelector('canvas')
+  const canvas = section.querySelector('.screen')
   const video = section.querySelector('video')
   const range = section.querySelector('input')
   const handle = section.querySelector('.handle')
   const play = section.querySelector('.play')
   const sound = section.querySelector('.sound')
   const ctx = canvas.getContext('2d')
+  const glow = section.querySelector('.glow').getContext('2d')
   // cut: how much of the frame is still raw. dots: 0 hidden, 1 fully printed.
   const state = { cut: 1, dots: calm ? 1 : 0 }
-  let shown = 1, near = false, stopped = calm
+  let shown = 1, near = false, stopped = calm, covered = false, frame = 0
 
   const poster = new Image()
   poster.src = video.poster
 
   new ResizeObserver(() => {
-    const dpr = Math.min(devicePixelRatio, 2)
+    const dpr = Math.min(devicePixelRatio, 1.5)
     canvas.width = canvas.clientWidth * dpr
     canvas.height = canvas.clientHeight * dpr
   }).observe(canvas)
@@ -48,7 +49,7 @@ export function createReel(section, { calm, mouse }) {
 
   new IntersectionObserver(([e]) => {
     near = e.isIntersecting
-    if (near && !stopped) start()
+    if (near && !stopped && !covered) start()
     if (!near) {
       video.pause()
       video.muted = true
@@ -69,6 +70,16 @@ export function createReel(section, { calm, mouse }) {
 
   function draw() {
     if (!near) return
+    // The next section has slid all the way over this one
+    const hid = section.nextElementSibling.getBoundingClientRect().top <= 0
+    if (hid !== covered) {
+      covered = hid
+      if (hid) {
+        video.pause()
+        video.muted = true
+      } else if (!stopped) start()
+    }
+    if (covered) return
     shown += (state.cut - shown) * (calm ? 1 : .16)
     section.style.setProperty('--cut', shown.toFixed(4))
     handle.style.opacity = shown > .985 || shown < .015 ? 0 : 1
@@ -77,7 +88,14 @@ export function createReel(section, { calm, mouse }) {
     const src = video.readyState > 1 && (video.currentTime > 0 || !video.paused) ? video : poster
     const sw = src === video ? video.videoWidth : poster.naturalWidth
     const sh = src === video ? video.videoHeight : poster.naturalHeight
-    if (!sw || state.dots <= 0) return
+    if (!sw) return
+    // Room light: a tiny, blurred, slow-blending copy of the picture that CSS stretches over the stage
+    if (calm || frame++ % 4 === 0) {
+      glow.filter = 'blur(5px) saturate(1.5)'
+      glow.globalAlpha = calm ? 1 : .2
+      glow.drawImage(src, shown > .5 ? 0 : sw / 2, 0, sw / 2, sh, -8, -8, 80, 52)
+    }
+    if (state.dots <= 0) return
 
     ctx.save()
     if (state.dots < 1) {

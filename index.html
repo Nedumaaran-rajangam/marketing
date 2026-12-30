@@ -1,16 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Saidharshan | Digital marketing</title>
-  <meta name="description" content="Digital marketing portfolio: short-form video edits, paid ads, social and content that make people stop scrolling.">
-  <meta name="theme-color" content="#1f0716">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='5' fill='%23ff4416'/></svg>">
+  <title>Saidharshan | Short-form video and digital marketing</title>
+  <meta name="description" content="Saidharshan turns raw footage into short-form video that stops the scroll. Reels, paid ads, social and content for brands and creators anywhere in the world.">
+  <meta name="theme-color" content="#e7ebe7">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Saidharshan | Short-form video and digital marketing">
+  <meta property="og:description" content="Raw footage in, scroll-stopping video out. See the edits, before and after.">
+  <meta property="og:image" content="https://saidharshan-marketing.vercel.app/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' rx='2' fill='%230d1310'/><rect x='4.4' y='1.5' width='1.2' height='7' fill='%23ff4416'/></svg>">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <a class="skip" href="#work">Skip to work</a>
+  <div class="curtain" aria-hidden="true"><span>Saidharshan</span><span class="curtain-code">00:00:00</span></div>
   <canvas id="crowd" aria-hidden="true"></canvas>
   <div class="cursor" aria-hidden="true"></div>
 
@@ -19,40 +25,42 @@
     <nav aria-label="Main">
       <a href="#work">Work</a>
       <a href="#services">Services</a>
-      <a class="bar-cta" href="#contact">Contact</a>
+      <a href="#process">Process</a>
+      <a class="bar-cta" href="#contact">Start a project</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero" id="top">
-      <h1><span class="line"><span>People </span><span>scroll past.</span></span> <span class="line hot"><span>I make </span><span>them stop.</span></span></h1>
-      <div class="hero-foot">
-        <p>I’m a digital marketer. Every dot here is someone with a thumb on a screen. Move through them, click, then scroll.</p>
+    <section class="hero" id="top" data-clip="Intro">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <p>I turn raw footage into short-form video, and put it in front of the right people. Based in India, working remotely with brands and creators anywhere.</p>
+          <a class="button" href="#contact">Start a project</a>
+        </div>
+        <div class="cards">
+        <a class="card c1" href="#reel-conviction" data-cursor="View" aria-label="See the edit: Conviction"><span><video src="/loops/conviction.mp4" poster="/loops/conviction.jpg" muted loop playsinline preload="metadata"></video></span></a>
+        <a class="card c2" href="#reel-ai-ceiling" data-cursor="View" aria-label="See the edit: The AI ceiling"><span><video src="/loops/ai-ceiling.mp4" poster="/loops/ai-ceiling.jpg" muted loop playsinline preload="metadata"></video></span></a>
+        <a class="card c3" href="#reel-work-optional" data-cursor="View" aria-label="See the edit: Work, optional"><span><video src="/loops/work-optional.mp4" poster="/loops/work-optional.jpg" muted loop playsinline preload="metadata"></video></span></a>
+        </div>
       </div>
+      <h1><span class="line"><span>People </span><span>scroll past.</span></span> <span class="line"><span>I make </span><span>them stop.</span></span></h1>
     </section>
 
-    <section class="story" aria-label="How marketing works">
+    <section class="story" data-clip="Idea" id="idea" aria-label="How attention becomes customers">
       <div class="story-stage">
-        <article class="beat">
-          <h2>First, they notice.</h2>
-          <p>A hook, a frame, a first line. You get about a second, so that’s where I start.</p>
-        </article>
-        <article class="beat">
-          <h2>Then they get curious.</h2>
-          <p>The right message for the right person, narrowing a crowd down to the people who care.</p>
-        </article>
-        <article class="beat">
-          <h2>Then they click.</h2>
-          <p>One clear offer and one obvious next step, tested until the numbers say it works.</p>
-        </article>
-        <article class="beat">
-          <h2>And they come back.</h2>
-          <p>Email, community and content that keep a customer long after the ad has stopped running.</p>
-        </article>
+        <div class="tunnel" aria-hidden="true"></div>
+        <article class="beat first"><h2>First, they notice.</h2><p>A hook, a frame, a first line. You get about a second, so that’s where I start.</p></article>
+        <article class="beat mid"><h2>Then they get curious.</h2><p>The right message for the right person, narrowing a crowd down to the people who care.</p></article>
+        <article class="beat mid"><h2>Then they click<span class="dot">.</span></h2><p>One clear offer and one obvious next step, tested until the numbers say it works.</p></article>
+        <div class="flood">
+          <div class="orbit" aria-hidden="true"></div>
+          <article class="beat mid back"><h2>And they come back.</h2><p>Email, community and content that keep a customer long after the ad has stopped running.</p></article>
+        </div>
       </div>
     </section>
 
     <div id="cover">
+      <div class="dark" data-theme="dark" data-clip="Work" id="work">
       <section class="manifesto">
         <p>Nobody opens their phone hoping to see an ad. So I make things worth stopping for, then measure what happens next.</p>
       </section>
@@ -61,76 +69,100 @@
         WORK: each reel is one video with the raw footage on the left half and the final edit on the
         right half (1328x1180). To add one, copy a <section class="reel"> and change the file names and text.
       -->
-      <section class="work" id="work" aria-labelledby="work-title">
-        <h2 id="work-title">Same footage. Different ending.</h2>
+      <section class="work" aria-labelledby="work-title">
+        <h2 id="work-title">Same footage. <br>Different ending.</h2>
         <p>Scroll to run the edit, or drag across a reel to compare it yourself.</p>
       </section>
 
-      <section class="reel gold" aria-labelledby="conviction">
+      <section class="reel" id="reel-conviction" aria-labelledby="conviction">
         <div class="stage">
-          <p class="word raw" aria-hidden="true">Raw</p>
-          <div class="frame">
-            <canvas aria-hidden="true"></canvas>
-            <video src="/work/conviction.mp4" poster="/work/conviction.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-            <span class="handle" aria-hidden="true"></span>
-            <input type="range" min="0" max="100" value="100" aria-label="Compare raw footage with the final edit: Conviction">
-          </div>
-          <p class="word final" aria-hidden="true">Final</p>
-          <div class="info">
-            <h3 id="conviction">Conviction</h3>
-            <p>Podcast clip, graded from flat to gold. Word-by-word captions carry the point, and archive footage fills in the history.</p>
-          </div>
-          <div class="controls">
-            <button class="play" type="button">Play</button>
-            <button class="sound" type="button">Sound on</button>
+          <canvas class="glow" width="64" height="36" aria-hidden="true"></canvas>
+          <div class="stage-in">
+            <p class="word raw" aria-hidden="true">Raw</p>
+            <div class="frame" data-cursor="Drag">
+              <canvas class="screen" aria-hidden="true"></canvas>
+              <video src="/work/conviction.mp4" poster="/work/conviction.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <span class="handle" aria-hidden="true"></span>
+              <input type="range" min="0" max="100" value="100" aria-label="Compare raw footage with the final edit: Conviction">
+            </div>
+            <p class="word final" aria-hidden="true">Final</p>
+            <div class="info">
+              <h3 id="conviction">Conviction</h3>
+              <p>Podcast clip, graded from flat to gold. Word-by-word captions carry the point, and archive footage fills in the history.</p>
+            </div>
+            <div class="side">
+              <ul aria-label="What I did"><li>Colour grade</li><li>Word-by-word captions</li><li>Archive footage</li></ul>
+              <div class="controls">
+                <button class="play" type="button">Play</button>
+                <button class="sound" type="button">Sound on</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="reel paper" aria-labelledby="ai-ceiling">
+      <section class="reel" id="reel-ai-ceiling" aria-labelledby="ai-ceiling">
         <div class="stage">
-          <p class="word raw" aria-hidden="true">Raw</p>
-          <div class="frame">
-            <canvas aria-hidden="true"></canvas>
-            <video src="/work/ai-ceiling.mp4" poster="/work/ai-ceiling.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-            <span class="handle" aria-hidden="true"></span>
-            <input type="range" min="0" max="100" value="100" aria-label="Compare raw footage with the final edit: The AI ceiling">
-          </div>
-          <p class="word final" aria-hidden="true">Final</p>
-          <div class="info">
-            <h3 id="ai-ceiling">The AI ceiling</h3>
-            <p>Podcast clip rebuilt as a collage. Cut-out speakers, torn type and a film strip keep a technical idea moving.</p>
-          </div>
-          <div class="controls">
-            <button class="play" type="button">Play</button>
-            <button class="sound" type="button">Sound on</button>
+          <canvas class="glow" width="64" height="36" aria-hidden="true"></canvas>
+          <div class="stage-in">
+            <p class="word raw" aria-hidden="true">Raw</p>
+            <div class="frame" data-cursor="Drag">
+              <canvas class="screen" aria-hidden="true"></canvas>
+              <video src="/work/ai-ceiling.mp4" poster="/work/ai-ceiling.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <span class="handle" aria-hidden="true"></span>
+              <input type="range" min="0" max="100" value="100" aria-label="Compare raw footage with the final edit: The AI ceiling">
+            </div>
+            <p class="word final" aria-hidden="true">Final</p>
+            <div class="info">
+              <h3 id="ai-ceiling">The AI ceiling</h3>
+              <p>Podcast clip rebuilt as a collage. Cut-out speakers, torn type and a film strip keep a technical idea moving.</p>
+            </div>
+            <div class="side">
+              <ul aria-label="What I did"><li>Speaker cut-outs</li><li>Collage design</li><li>Kinetic type</li></ul>
+              <div class="controls">
+                <button class="play" type="button">Play</button>
+                <button class="sound" type="button">Sound on</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="reel red" aria-labelledby="work-optional">
+      <section class="reel" id="reel-work-optional" aria-labelledby="work-optional">
         <div class="stage">
-          <p class="word raw" aria-hidden="true">Raw</p>
-          <div class="frame">
-            <canvas aria-hidden="true"></canvas>
-            <video src="/work/work-optional.mp4" poster="/work/work-optional.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-            <span class="handle" aria-hidden="true"></span>
-            <input type="range" min="0" max="100" value="100" aria-label="Compare raw footage with the final edit: Work, optional">
-          </div>
-          <p class="word final" aria-hidden="true">Final</p>
-          <div class="info">
-            <h3 id="work-optional">Work, optional</h3>
-            <p>Podcast clip, regraded from daylight to deep amber. Quiet captions land on the beat, and paper-white cutaways reset the eye.</p>
-          </div>
-          <div class="controls">
-            <button class="play" type="button">Play</button>
-            <button class="sound" type="button">Sound on</button>
+          <canvas class="glow" width="64" height="36" aria-hidden="true"></canvas>
+          <div class="stage-in">
+            <p class="word raw" aria-hidden="true">Raw</p>
+            <div class="frame" data-cursor="Drag">
+              <canvas class="screen" aria-hidden="true"></canvas>
+              <video src="/work/work-optional.mp4" poster="/work/work-optional.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <span class="handle" aria-hidden="true"></span>
+              <input type="range" min="0" max="100" value="100" aria-label="Compare raw footage with the final edit: Work, optional">
+            </div>
+            <p class="word final" aria-hidden="true">Final</p>
+            <div class="info">
+              <h3 id="work-optional">Work, optional</h3>
+              <p>Podcast clip, regraded from daylight to deep amber. Quiet captions land on the beat, and paper-white cutaways reset the eye.</p>
+            </div>
+            <div class="side">
+              <ul aria-label="What I did"><li>Relight and grade</li><li>Beat-timed captions</li><li>Graphic cutaways</li></ul>
+              <div class="controls">
+                <button class="play" type="button">Play</button>
+                <button class="sound" type="button">Sound on</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="services" id="services" aria-labelledby="services-title">
-        <h2 id="services-title">What I can do for you</h2>
+      <section class="strips" aria-label="Frames from the edits">
+        <div class="strip s1"><img src="/frames/ai-ceiling-1.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/conviction-1.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/work-optional-1.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/ai-ceiling-4.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/conviction-6.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/work-optional-5.jpg" width="400" height="712" loading="lazy" alt=""></div>
+        <div class="strip s2"><img src="/frames/conviction-3.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/ai-ceiling-2.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/work-optional-3.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/conviction-5.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/ai-ceiling-5.jpg" width="400" height="712" loading="lazy" alt=""><img src="/frames/work-optional-2.jpg" width="400" height="712" loading="lazy" alt=""></div>
+      </section>
+      </div>
+
+      <section class="services" id="services" data-clip="Services" aria-labelledby="services-title">
+        <h2 id="services-title">From one good reel to a full campaign</h2>
         <ul>
           <li><h3>Reels</h3><p>Short-form edits: grade, captions, motion graphics and sound.</p></li>
           <li><h3>Paid ads</h3><p>Meta and Google campaigns, from creative to reporting.</p></li>
@@ -140,19 +172,50 @@
           <li><h3>Email</h3><p>Welcome flows and newsletters people actually open.</p></li>
         </ul>
       </section>
+
+      <section class="process" id="process" data-clip="Process" aria-label="How we work together">
+        <div class="process-stage">
+          <ol class="steps">
+            <li class="step"><h2>Send the footage</h2><p>Upload whatever you have. Long takes, rough audio and messy folders are all fine.</p></li>
+            <li class="step"><h2>Agree the direction</h2><p>We settle the hook, the look and where it will run, before any cutting starts.</p></li>
+            <li class="step"><h2>Watch the first cut</h2><p>You get a private link and leave notes in your own time. No call needed.</p></li>
+            <li class="step"><h2>Get the final files</h2><p>Finished edits, sized for every platform you publish on.</p></li>
+          </ol>
+          <div class="board" aria-hidden="true">
+            <i class="clip" style="background-image:url(/frames/ai-ceiling-1.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/work-optional-2.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/ai-ceiling-4.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/work-optional-3.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/ai-ceiling-2.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/work-optional-5.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/conviction-1.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/conviction-3.jpg)"></i>
+            <i class="clip" style="background-image:url(/frames/conviction-6.jpg)"></i>
+            <b class="needle"></b>
+            <span class="ratio" style="left:4%">9:16</span><span class="ratio" style="left:35%">1:1</span><span class="ratio" style="left:66%">16:9</span>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <section class="contact" id="contact">
+    <section class="contact" id="contact" data-theme="hot" data-clip="Contact">
       <div class="contact-body">
-        <h2>Got something worth noticing?</h2>
+        <h2>Send me the raw version.</h2>
+        <p>Tell me what the footage is, who it’s for and where it will run.</p>
         <div class="contact-act">
-          <a class="mail" href="mailto:dharshansai04@gmail.com"><span>dharshansai04@gmail.com</span></a>
-          <button class="copy" type="button" data-copy="dharshansai04@gmail.com" aria-live="polite">Copy email</button>
+          <a class="button mail" href="mailto:dharshansai04@gmail.com?subject=Project%20enquiry">dharshansai04@gmail.com</a>
+          <button class="button ghost copy" type="button" data-copy="dharshansai04@gmail.com" aria-live="polite">Copy email</button>
         </div>
       </div>
-      <footer><span>Saidharshan, digital marketing</span><a href="#top">Back to top</a></footer>
+      <footer><span class="clock">Based in India, working remotely</span><a href="#top">Back to top</a></footer>
     </section>
   </main>
+
+  <nav class="timeline" aria-label="Page timeline">
+    <button class="tl-play" type="button" aria-label="Play the page"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2 1l9 5-9 5z"/><path class="i-pause" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <span class="tl-code" aria-hidden="true">00:00:00</span>
+    <div class="tl-track"><i class="tl-head" aria-hidden="true"></i></div>
+  </nav>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
